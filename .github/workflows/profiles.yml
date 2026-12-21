@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["design/**", "assets/**", "scripts/**", ".github/workflows/profile.yml"]
+    paths: ["design/**", "assets/**", "scripts/**", ".github/workflows/profiles.yml"]
 
 permissions:
   contents: write
@@ -38,8 +38,8 @@ jobs:
 
       - name: Commit
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config user.name "copycatcodex"
+          git config user.email "117299638+copycatcodex@users.noreply.github.com"
           git add dist/
           git diff --cached --quiet || git commit -m "chore: update profile svg"
           git push
