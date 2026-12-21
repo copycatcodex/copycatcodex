@@ -483,6 +483,19 @@ async function dataUri(file, mime) {
   if (!(await exists(file))) return null;
   return `data:${mime};base64,${(await fs.readFile(file)).toString("base64")}`;
 }
+// · Inline an SVG file so its CSS/SMIL animations run: an SVG inside <image> renders static in browsers
+async function inlineSvg(id, { x, y, w, h }, file, label) {
+  if (!(await exists(file)))
+    return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="none" stroke="#3f3f46" stroke-dasharray="6 6"/>
+<text x="${n2(x + w / 2)}" y="${n2(y + h / 2)}" text-anchor="middle" font-family="${MONO}" font-size="11" fill="#71717a">${label}</text>`;
+  const raw = await fs.readFile(file, "utf8");
+  const head = raw.match(/<svg[^>]*>/)?.[0];
+  if (!head || !raw.trimEnd().endsWith("</svg>")) throw new Error(`${file} bukan SVG valid`);
+  const inner = raw.slice(raw.indexOf(head) + head.length, raw.lastIndexOf("</svg>"));
+  const vb = head.match(/viewBox="([^"]*)"/)?.[1];
+  return `<defs><clipPath id="${id}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10"/></clipPath></defs>
+<g clip-path="url(#${id})"><svg x="${x}" y="${y}" width="${w}" height="${h}"${vb ? ` viewBox="${vb}" preserveAspectRatio="xMidYMid meet"` : ""}>${inner}</svg></g>`;
+}
 
 // * Common animation
 // · Extra css injected into the template style tag (fade, blink, bob, nod)
@@ -530,9 +543,9 @@ function catDealWithIt(svg) {
     values="0 0;0 0;0 45;0 45;0 0;0 0"
     keySplines="0 0 1 1;0.25 0.1 0.25 1;0 0 1 1;0.5 0 0.9 0.5;0 0 1 1"/>`;
 
-  // · Font replaced, white stroke removed
+  // · Cross-OS mono stack + fixed textLength so the label has the same width on every OS
   const text = `<g visibility="hidden"><animate attributeName="visibility" dur="${T}s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;${kt(4.1)};${kt(6.6)}" values="hidden;visible;hidden"/>
-  <text x="758.7" y="845" text-anchor="middle" font-family="'Impact', 'Arial Black', sans-serif" font-size="20" font-weight="800" letter-spacing="1" fill="#dc2b39">VIBE CODER !!</text></g>`;
+  <text x="758.7" y="845" text-anchor="middle" font-family="${MONO}" font-size="12" font-weight="700" fill="#dc2b39" textLength="116" lengthAdjust="spacingAndGlyphs">IM VIBE CODER !!</text></g>`;
 
   return mustReplace(svg,
     /<g(?: class="pk-catnod")?>(\s*<path d="M750\.068[\s\S]*?class="cls-46"\/>\s*)<\/g>/,
@@ -624,7 +637,7 @@ svg = mustReplace(svg, /<path d="M658\.579 278\.989[^"]*" class="cls-47"\/>/,
 svg = mustReplace(svg, /<rect x="62\.917" y="657\.003"[^>]*\/>/, statsCard(BOX.stats, stats, rank), "kotak stats");
 svg = mustReplace(svg, /<rect x="444\.368" y="579\.632"[^>]*\/>/, streakCard(BOX.streak, total, joinDate, streak, today), "kotak streak");
 svg = mustReplace(svg, /<rect x="68\.63" y="1021\.369"[^>]*\/>/,
-  embedImage("pk-snake", BOX.snake, await dataUri(FILES.snake, "image/svg+xml"), "xMidYMid meet", "snake belum digenerate"), "kotak snake");
+  await inlineSvg("pk-snake", BOX.snake, FILES.snake, "snake belum digenerate"), "kotak snake");
 svg = svg.replace(/>That’s weak—the streak is short\.</, () => `>${esc(caption(streak.current.len))}<`);
 svg = animateIcons(svg);
 svg = mustReplace(svg, /<text transform="matrix\(1 0 0 1 57\.073 931\.576\)"[\s\S]*?<\/text>/, gitCard(), "git commit");
