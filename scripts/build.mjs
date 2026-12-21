@@ -63,7 +63,7 @@ const BOX = {
   cat:    { x: 648.683, y: 278.989,  w: 166.422, h: 218.969 },
   stats:  { x: 62.917,  y: 657.003,  w: 310.114, h: 137.041 },
   streak: { x: 444.368, y: 579.632,  w: 360.546, h: 145.891 },
-  snake:  { x: 68.63,   y: 1021.369, w: 742.32,  h: 133.94 },
+  snake:  { x: 68.63,   y: 1021.369, w: 742.32,  h: 112 },
 };
 
 // * Util
@@ -534,7 +534,7 @@ const TILES = [
 ];
 // * Cat
 // · Wraps the cat in a clippable group, slides it down and shows the caption text
-function catDealWithIt(svg) {
+function VibeCodeCat(svg) {
   const T = 9, kt = (v) => (v / T).toFixed(4);
 
   // · normal position -> slide down slowly -> hold -> back to normal
@@ -638,12 +638,12 @@ svg = mustReplace(svg, /<rect x="62\.917" y="657\.003"[^>]*\/>/, statsCard(BOX.s
 svg = mustReplace(svg, /<rect x="444\.368" y="579\.632"[^>]*\/>/, streakCard(BOX.streak, total, joinDate, streak, today), "kotak streak");
 // · snk viewBox has empty margin around the grid: crop to the drawn content so the snake renders larger
 svg = mustReplace(svg, /<rect x="68\.63" y="1021\.369"[^>]*\/>/,
-  await inlineSvg("pk-snake", BOX.snake, FILES.snake, "snake belum digenerate", "0 -16 864 172"), "kotak snake");
+  await inlineSvg("pk-snake", BOX.snake, FILES.snake, "snake belum digenerate", "0 -17 864 130"), "kotak snake");
 svg = svg.replace(/>That’s weak—the streak is short\.</, () => `>${esc(caption(streak.current.len))}<`);
 svg = animateIcons(svg);
 svg = mustReplace(svg, /<text transform="matrix\(1 0 0 1 57\.073 931\.576\)"[\s\S]*?<\/text>/, gitCard(), "git commit");
 svg = mustReplace(svg, /<text transform="matrix\(1 0 0 1 444\.368 828\.09\)"[\s\S]*?<\/text>/, aptCard(), "label apt");
-svg = catDealWithIt(svg);
+svg = VibeCodeCat(svg);
 svg = mustReplace(svg, /<text transform="matrix\(1 0 0 1 67\.359 67\.554\)"[\s\S]*?<\/text>/, headerStatus(), "header label");
 svg = mustReplace(svg, /<text transform="matrix\(1 0 0 1 597\.907 271\.957\)"[\s\S]*?<\/text>/, typingStatus(), "typing status");
 svg = mustReplace(svg, /<text transform="matrix\(0\.936 0 0 0\.936 56\.668 553\.909\)"[\s\S]*?<\/text>/, firstProgram(), "first program");
