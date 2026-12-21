@@ -484,7 +484,7 @@ async function dataUri(file, mime) {
   return `data:${mime};base64,${(await fs.readFile(file)).toString("base64")}`;
 }
 // · Inline an SVG file so its CSS/SMIL animations run: an SVG inside <image> renders static in browsers
-async function inlineSvg(id, { x, y, w, h }, file, label) {
+async function inlineSvg(id, { x, y, w, h }, file, label, viewBox) {
   if (!(await exists(file)))
     return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="none" stroke="#3f3f46" stroke-dasharray="6 6"/>
 <text x="${n2(x + w / 2)}" y="${n2(y + h / 2)}" text-anchor="middle" font-family="${MONO}" font-size="11" fill="#71717a">${label}</text>`;
@@ -492,7 +492,7 @@ async function inlineSvg(id, { x, y, w, h }, file, label) {
   const head = raw.match(/<svg[^>]*>/)?.[0];
   if (!head || !raw.trimEnd().endsWith("</svg>")) throw new Error(`${file} bukan SVG valid`);
   const inner = raw.slice(raw.indexOf(head) + head.length, raw.lastIndexOf("</svg>"));
-  const vb = head.match(/viewBox="([^"]*)"/)?.[1];
+  const vb = viewBox ?? head.match(/viewBox="([^"]*)"/)?.[1];
   return `<defs><clipPath id="${id}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10"/></clipPath></defs>
 <g clip-path="url(#${id})"><svg x="${x}" y="${y}" width="${w}" height="${h}"${vb ? ` viewBox="${vb}" preserveAspectRatio="xMidYMid meet"` : ""}>${inner}</svg></g>`;
 }
@@ -636,8 +636,9 @@ svg = mustReplace(svg, /<path d="M658\.579 278\.989[^"]*" class="cls-47"\/>/,
   embedImage("pk-cat", BOX.cat, await dataUri(FILES.cat, "image/gif"), "xMidYMid slice", "assets/cat.gif"), "kotak cat");
 svg = mustReplace(svg, /<rect x="62\.917" y="657\.003"[^>]*\/>/, statsCard(BOX.stats, stats, rank), "kotak stats");
 svg = mustReplace(svg, /<rect x="444\.368" y="579\.632"[^>]*\/>/, streakCard(BOX.streak, total, joinDate, streak, today), "kotak streak");
+// · snk viewBox has empty margin around the grid: crop to the drawn content so the snake renders larger
 svg = mustReplace(svg, /<rect x="68\.63" y="1021\.369"[^>]*\/>/,
-  await inlineSvg("pk-snake", BOX.snake, FILES.snake, "snake belum digenerate"), "kotak snake");
+  await inlineSvg("pk-snake", BOX.snake, FILES.snake, "snake belum digenerate", "0 -16 864 172"), "kotak snake");
 svg = svg.replace(/>That’s weak—the streak is short\.</, () => `>${esc(caption(streak.current.len))}<`);
 svg = animateIcons(svg);
 svg = mustReplace(svg, /<text transform="matrix\(1 0 0 1 57\.073 931\.576\)"[\s\S]*?<\/text>/, gitCard(), "git commit");
