@@ -2,7 +2,7 @@ name: Build profile SVG
 
 on:
   schedule:
-    - cron: "0 */6 * * *"   # tiap 6 jam
+    - cron: "0 22 * * *"   # tiap hari, 05:00 WIB (UTC+7)
   workflow_dispatch:
   push:
     branches: [main]
@@ -11,22 +11,26 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: profile-svg
+  cancel-in-progress: false
+
 jobs:
   build:
     runs-on: ubuntu-latest
     env:
       TZ: Asia/Jakarta
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Generate snake
-        uses: Platane/snk/svg-only@v3
+        uses: Platane/snk/svg-only@d8f6715049803e982ee5ff501b6b9b7d5deeb09b # v3
         with:
           github_user_name: ${{ github.repository_owner }}
           outputs: |
             dist/snake.svg?palette=github-dark&color_snake=#a855f7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 20
 
