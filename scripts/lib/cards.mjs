@@ -92,7 +92,7 @@ export function headerStatus() {
 // · "first program" hook: a red strike-through word and a small correction label
 export function firstProgram() {
   const X = 56.668, Y1 = 553.909, Y2 = n2(553.909 + 18 * 0.936), FS = 14.04, CW = 8.42;
-  const L1 = 'I wrote my "first" program', L2 = "today — still no idea how it works.";
+  const L1 = 'I vibes my "first" program', L2 = "today — still no idea how it works. :) ";
 
   // · Texts that alternate (add/remove freely)
   const nums = ["47th", "100th", "50th", "32nd"];
